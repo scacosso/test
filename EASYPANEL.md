@@ -71,9 +71,11 @@ npm run easypanel:evidence-key
 Replace only `EVIDENCE_ENCRYPTION_KEY` in EasyPanel, save, and redeploy.
 
 If a deployment fails with `pull access denied for minio/mc` or
-`minio/minio`, update to the current Compose file and redeploy. Both MinIO
-images use the official `quay.io/minio` registry with pinned release tags;
-the Docker Hub repositories are no longer available. PostgreSQL and Redis
+`minio/minio`, or `unauthorized` from `quay.io/minio`, update to the current
+Compose file and redeploy. Both MinIO images are built locally using
+`infra/minio/Dockerfile` from official release tags with verified commit hashes.
+This avoids MinIO's unavailable Docker Hub images and restricted Quay pulls.
+The first build takes longer while compiling Go; later deployments reuse cached layers. PostgreSQL and Redis
 downloads marked `Interrupted` or `No such image` after this error should
 resume on the next deployment. Keep the existing environment values and
 persistent volumes.
@@ -88,7 +90,7 @@ Create one EasyPanel project with these services:
 | `moderation` | same repository, `services/moderation/Dockerfile` | private health port `8081` | none |
 | `postgres` | `postgres:17-alpine` | private `5432` | `/var/lib/postgresql/data` |
 | `redis` | `redis:7-alpine` | private `6379` | `/data` |
-| `minio` | `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` | private `9000`; console restricted | `/data` |
+| `minio` | build `infra/minio/Dockerfile`, target `minio` | private `9000`; console restricted | `/data` |
 | `livekit` | `livekit/livekit-server:v1.13.4` | generated WSS domain on `7880`; ports below | config volume |
 
 Add Mailpit only for staging. Production must use a transactional SMTP provider.
